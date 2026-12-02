@@ -24,8 +24,8 @@ arch('dtos are readonly classes and use strict types')
     ->toBeReadonly()
     ->toUseStrictTypes();
 
-arch('models, scopes, events, actions, and services use strict types')
-    ->expect(['App\Models', 'App\Events', 'App\Actions', 'App\Services'])
+arch('models, scopes, events, actions, services, and http layer use strict types')
+    ->expect(['App\Models', 'App\Events', 'App\Actions', 'App\Services', 'App\Http'])
     ->toUseStrictTypes();
 
 arch('broadcast events implement ShouldBroadcast and ShouldDispatchAfterCommit')
