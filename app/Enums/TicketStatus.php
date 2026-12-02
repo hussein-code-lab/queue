@@ -69,6 +69,31 @@ enum TicketStatus: string
     }
 
     /**
+     * Determine whether a ticket in this status can be recalled to a counter.
+     */
+    public function canBeRecalled(): bool
+    {
+        return match ($this) {
+            self::Called, self::Skipped => true,
+            self::Waiting, self::Serving, self::Completed, self::Cancelled => false,
+        };
+    }
+
+    /**
+     * Assert that a ticket in this status can be recalled to a counter.
+     *
+     * @throws DomainException
+     */
+    public function ensureCanBeRecalled(): void
+    {
+        if (! $this->canBeRecalled()) {
+            throw new DomainException(
+                sprintf('Cannot recall a ticket whose current status is [%s].', $this->value)
+            );
+        }
+    }
+
+    /**
      * Determine whether this status is a final (terminal) state.
      */
     public function isTerminal(): bool

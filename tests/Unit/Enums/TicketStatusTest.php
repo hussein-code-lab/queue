@@ -110,6 +110,24 @@ it('identifies active live-queue statuses accurately', function (TicketStatus $s
     'cancelled is inactive' => [TicketStatus::Cancelled, false],
 ]);
 
+it('allows recalling only called and skipped tickets', function (TicketStatus $status, bool $expected): void {
+    expect($status->canBeRecalled())->toBe($expected);
+})->with([
+    'called can be recalled' => [TicketStatus::Called, true],
+    'skipped can be recalled' => [TicketStatus::Skipped, true],
+    'waiting cannot be recalled' => [TicketStatus::Waiting, false],
+    'serving cannot be recalled' => [TicketStatus::Serving, false],
+    'completed cannot be recalled' => [TicketStatus::Completed, false],
+    'cancelled cannot be recalled' => [TicketStatus::Cancelled, false],
+]);
+
+it('throws a domain exception when asserting recall on a non-recallable status', function (): void {
+    $status = TicketStatus::Waiting;
+
+    expect(static fn () => $status->ensureCanBeRecalled())
+        ->toThrow(DomainException::class, 'Cannot recall a ticket whose current status is [waiting].');
+});
+
 it('returns localized labels and dark-mode color tokens', function (TicketStatus $status, string $arabicLabel, string $englishLabel, string $color): void {
     expect($status->label())->toBe($arabicLabel);
     expect($status->label('en'))->toBe($englishLabel);
